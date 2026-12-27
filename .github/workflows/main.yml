@@ -1,4 +1,3 @@
-
 name: Build DrumFollow APK
 
 on:
@@ -22,41 +21,24 @@ jobs:
           java-version: '17'
 
       - name: Configurar Android SDK
-        uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@v3
 
-      - name: Instalar SDK
+      - name: Instalar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Instalar SDK Android
         run: |
           yes | sdkmanager --licenses || true
           sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
-      - name: Localizar projeto Android
-        run: |
-          echo "Procurando Gradle Wrapper..."
-          find . -name gradlew -type f
-
-          GRADLEW=$(find . -name gradlew -type f -print -quit)
-
-          if [ -z "$GRADLEW" ]; then
-            echo "ERRO: arquivo gradlew não encontrado!"
-            echo "Verifique se o projeto Android foi enviado ao GitHub."
-            exit 1
-          fi
-
-          PROJECT_DIR=$(dirname "$GRADLEW")
-
-          echo "Projeto encontrado em: $PROJECT_DIR"
-
-          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
-
       - name: Compilar APK
-        run: |
-          cd "$PROJECT_DIR"
-          chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+        run: gradle --no-daemon assembleDebug
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
           name: DrumFollow-APK
-          path: '**/build/outputs/apk/debug/*.apk'
+          path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
